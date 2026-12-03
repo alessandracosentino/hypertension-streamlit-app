@@ -1,167 +1,183 @@
-# 🩺 Analisi di Serie Temporali su Dati di Ipertensione
+# 🩺 Hypertension Forecasting: Time Series Analysis and Interactive Streamlit Application
 
-Progetto sviluppato per il corso di **Information Systems and Business Intelligence (ISBI)**.
+## Project Overview
 
-L'obiettivo del progetto è realizzare una pipeline completa di Data Science applicata all'analisi di dati di monitoraggio della pressione arteriosa, dalla selezione del dataset fino allo sviluppo di un'applicazione interattiva per utenti non tecnici.
+This end-to-end data science project focuses on the statistical analysis and forecasting of cardiovascular monitoring data, combining time series modelling with the development of an interactive application designed for non-technical users.
 
----
+The project covers the entire analytical workflow, from dataset selection, preprocessing and exploratory analysis to forecasting model development, performance evaluation and application deployment.
 
-## Struttura del repository
-
-```
-├── PROGETTO_ISBI.ipynb        # Notebook Google Colab (Fase 2)
-├── app.py                     # Applicazione Streamlit (Fase 3)
-├── patient_1_dataset.csv      # Dataset filtrato sul Patient_ID = 1 per il test dell'app
-├── requirements.txt           # Librerie Python necessarie
-├── README.md                  # Documentazione del progetto
-└── Relazione_Fase1_ISBI.docx  # Relazione sulla scelta del dataset (Fase 1)
-```
+🔗 [Live Streamlit Application](https://hypertension-forecasting.streamlit.app/)
 
 ---
 
 ## Dataset
 
-**Fonte**
+The project uses the **Synthetic Health Data (Anomaly): 100 Patients, 10-Min** dataset, available on Kaggle.
 
-Synthetic Health Data (Anomaly): 100 Patients, 10-Min
+- **Source:** [Kaggle Dataset](https://www.kaggle.com/datasets/shrishagrawal/synthetic-health-dataanomaly-100patients10-min)
+- **Author:** shrishagrawal
+- **Population:** 100 synthetic patients
+- **Sampling frequency:** 10 minutes
+- **Observation period:** approximately one year
 
-Kaggle — autore: *shrishagrawal*
+The dataset contains synthetic continuous cardiovascular monitoring data.
 
-https://www.kaggle.com/datasets/shrishagrawal/synthetic-health-dataanomaly-100patients10-min
+The rationale behind dataset selection, variable descriptions and ethical considerations are documented in the accompanying project report.
 
-Il dataset contiene dati sintetici di monitoraggio cardiovascolare continuo relativi a 100 pazienti, con rilevazioni ogni 10 minuti per un periodo di circa un anno.
+### Implementation Choices
 
-Le motivazioni della scelta del dataset, la descrizione delle variabili e le considerazioni etiche sono riportate nella relazione della **Fase 1**.
+The statistical analysis and forecasting model comparison were conducted on a selected patient (`Patient_ID = 1`) from the original dataset.
 
----
+To improve application responsiveness during deployment and facilitate reproducibility, a sample CSV file containing observations for the selected patient is included in the repository (`patient_1_dataset.csv`).
 
-## Scelte implementative
+However, the application was designed to support datasets containing multiple patients, allowing users to interactively select the patient and clinical variable of interest.
 
-Durante la Fase 2 l'analisi statistica è stata condotta sul **Patient_ID = 1**, selezionato dal dataset originale contenente 100 pazienti.
-
-Per garantire una maggiore fluidità dell'applicazione Streamlit durante il deploy, è stato utilizzato come dataset di esempio un file CSV contenente esclusivamente le osservazioni del paziente analizzato nella Fase 2.
-
-L'applicazione è stata comunque progettata per supportare dataset contenenti più pazienti. Infatti, quando il file caricato include più soggetti, è disponibile un menu che consente di selezionare interattivamente il paziente da analizzare.
-
-Per agevolare la verifica del progetto, nel repository GitHub è stato inoltre inserito il file `patient_1_dataset.csv`, ottenuto filtrando il dataset originale sul solo **Patient_ID = 1**. Tale file rappresenta il dataset utilizzato per l'analisi statistica e la modellazione sviluppate nella Fase 2 e consente di testare immediatamente l'applicazione Streamlit.
-
-Il file costituisce esclusivamente una derivazione del dataset originale, descritto e referenziato nella Relazione della Fase 1, nella quale sono riportati la fonte, l'URL Kaggle, la descrizione delle variabili e le motivazioni della scelta del dataset.
+The sample dataset is a filtered subset of the original synthetic dataset.
 
 ---
 
-## Funzionalità dell'applicazione
+## Methodology
 
-L'applicazione Streamlit permette di:
+### Data Preprocessing and Exploratory Analysis
 
-- caricare un file CSV con la stessa struttura del dataset originale;
-- selezionare il paziente da analizzare;
-- scegliere la variabile clinica da visualizzare;
-- filtrare l'intervallo temporale di interesse;
-- consultare statistiche descrittive della serie selezionata;
-- visualizzare la serie temporale in maniera interattiva;
-- generare previsioni mediante il modello Prophet;
-- visualizzare il grafico della previsione con relativo intervallo di previsione;
-- esportare le previsioni in formato CSV;
-- esportare il grafico della previsione in formato PNG.
+- Data loading and preprocessing
+- Missing value handling
+- Datetime parsing
+- Time series resampling
+- Exploratory data analysis
+- Descriptive statistics
+- Time series visualisation
+- Time series decomposition
+- Stationarity testing (ADF and KPSS)
+- Autocorrelation and partial autocorrelation analysis (ACF and PACF)
 
----
+### Time Series Modelling
 
-## Notebook Google Colab
+Three forecasting models were implemented and compared:
 
-Il notebook sviluppato nella Fase 2 comprende:
+- **ARIMA** — Autoregressive Integrated Moving Average
+- **SARIMA** — Seasonal Autoregressive Integrated Moving Average
+- **Prophet** — Forecasting model based on trend and seasonal components
 
-- caricamento del dataset;
-- preprocessing dei dati;
-- gestione dei valori mancanti;
-- parsing delle date;
-- resampling temporale;
-- analisi esplorativa;
-- statistiche descrittive;
-- decomposizione della serie temporale;
-- test di stazionarietà (ADF e KPSS);
-- analisi ACF e PACF;
-- implementazione dei modelli:
-  - ARIMA
-  - SARIMA
-  - Prophet
-- confronto tra i modelli;
-- valutazione mediante MAE, RMSE e MAPE su un test set temporalmente separato.
+### Model Evaluation and Selection
 
----
+Model performance was evaluated using a temporally separated test set covering the final 14 days of the analysed time series, corresponding to **336 hourly observations**.
 
-## Modello di previsione
+The following evaluation metrics were used:
 
-L'applicazione utilizza **Prophet**, risultato il modello con le migliori prestazioni predittive durante la Fase 2 del progetto.
+- Mean Absolute Error (MAE)
+- Root Mean Squared Error (RMSE)
+- Mean Absolute Percentage Error (MAPE)
 
-La selezione è stata effettuata confrontando ARIMA, SARIMA e Prophet mediante le metriche:
+Prophet achieved the best predictive performance among the evaluated models within the experimental setting and was therefore selected for integration into the Streamlit application.
 
-- MAE;
-- RMSE;
-- MAPE.
-
-Le metriche sono state calcolate su un **test set temporalmente separato di 14 giorni, corrispondente a 336 osservazioni orarie**.
-
-Nel notebook della Fase 2, Prophet è stato addestrato esclusivamente sul training set, mentre gli ultimi 14 giorni sono stati esclusi dall'addestramento e utilizzati per valutare le prestazioni predittive.
-
-Nell'applicazione Streamlit, invece, Prophet viene **addestrato nuovamente sull'intera serie temporale caricata dall'utente**, includendo anche le osservazioni che nel notebook costituivano il test set. Questa scelta è coerente con il diverso obiettivo dell'applicazione: non più confrontare i modelli, ma generare previsioni future utilizzando tutte le informazioni disponibili.
+The final 14 days were excluded from model training and used exclusively for out-of-sample performance evaluation.
 
 ---
 
-## Come eseguire il notebook
+## Interactive Streamlit Application
 
-Il notebook è stato sviluppato per Google Colab.
+The Streamlit application translates the statistical analysis and forecasting methodology into an interactive tool accessible to non-technical users.
 
-1. Aprire il notebook.
-2. Caricare il dataset scaricato da Kaggle.
-3. Eseguire tutte le celle in ordine.
+### Main Functionalities
+
+- CSV dataset upload
+- Interactive patient selection
+- Clinical variable selection
+- Custom time range filtering
+- Descriptive statistics
+- Interactive time series visualisation
+- Forecast generation using Prophet
+- Forecast visualisation with uncertainty intervals
+- Forecast export in CSV format
+- Forecast chart export in PNG format
+
+### Forecasting Implementation
+
+Unlike the experimental notebook, where the model was trained exclusively on the training set for performance evaluation, the Streamlit application retrains Prophet on the entire time series uploaded by the user.
+
+This approach reflects the different objectives of model evaluation and operational forecasting: once a model has been selected, all available historical observations can be used to generate future forecasts.
+
+🚀 [Explore the Live Application](https://hypertension-forecasting.streamlit.app/)
 
 ---
 
-## Come eseguire l'applicazione
+## Repository Structure
 
-## 1. Clonare il repository
-
-```bash
-git clone https://github.com/<username>/<repository>.git
+```
+hypertension-streamlit-app/
+├── PROGETTO_ISBI.ipynb
+├── app.py
+├── patient_1_dataset.csv
+├── requirements.txt
+├── Relazione_Fase1_ISBI.docx
+├── README.md
+└── .gitignore
 ```
 
-oppure scaricare il repository in formato ZIP.
+| File | Description |
+| --- | --- |
+| `PROGETTO_ISBI.ipynb` | Statistical analysis, time series modelling and model evaluation |
+| `app.py` | Interactive Streamlit application |
+| `patient_1_dataset.csv` | Sample synthetic patient dataset for application testing |
+| `requirements.txt` | Required Python dependencies |
+| `Relazione_Fase1_ISBI.docx` | Dataset selection, variable descriptions and ethical considerations |
+| `README.md` | Project documentation |
+| `.gitignore` | Git exclusion rules |
 
 ---
 
-## 2. Creare un ambiente virtuale (consigliato)
+## How to Run the Notebook
 
-Windows
+The notebook was developed using Google Colab.
+
+1. Open the notebook.
+2. Download the original dataset from Kaggle.
+3. Upload the dataset to the notebook environment.
+4. Execute all cells sequentially.
+
+---
+
+## How to Run the Application
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/alessandracosentino/hypertension-streamlit-app.git
+cd hypertension-streamlit-app
+```
+
+Alternatively, download the repository as a ZIP file and navigate to the extracted project directory.
+
+### 2. Create a Virtual Environment (Recommended)
+
+**Windows**
 
 ```bash
 python -m venv .venv
 .venv\Scripts\activate
 ```
 
-macOS/Linux
+**macOS/Linux**
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
----
-
-## 3. Installare le dipendenze
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
----
-
-## 4. Avviare Streamlit
+### 4. Launch the Streamlit Application
 
 ```bash
 streamlit run app.py
 ```
 
-L'applicazione sarà disponibile all'indirizzo
+The application will be available at:
 
 ```
 http://localhost:8501
@@ -169,55 +185,76 @@ http://localhost:8501
 
 ---
 
-## Formato del file CSV richiesto
+## Required CSV Format
 
-Il file CSV caricato deve contenere almeno le colonne `Patient_ID`, `Timestamp`
-e `BP_Systolic`. Le altre colonne del dataset originale sono opzionali e, se
-presenti, possono essere selezionate per la visualizzazione.
+The uploaded CSV file must contain at least the following columns:
 
----
+- `Patient_ID`
+- `Timestamp`
+- `BP_Systolic`
 
-## Link del progetto
+Additional variables from the original dataset are optional and, when available, can be selected for visualisation.
 
-Notebook Google Colab
-
-https://colab.research.google.com/drive/1x0_kINt-TXFxv8q3NEzZqBGuzSg84Icl?usp=sharing
-
-Applicazione Streamlit
-
-https://hypertension-forecasting.streamlit.app/
-
-Repository GitHub
-
-https://github.com/alessandracosent7-hash/hypertension-streamlit-app
+The sample dataset included in the repository can be used to test the application.
 
 ---
 
-## Tecnologie utilizzate
+## Project Links
 
-- Python
-- Pandas
-- NumPy
-- Matplotlib
-- Plotly
-- Prophet
-- Statsmodels
-- Scikit-learn
-- Streamlit
-- Google Colab
+- 📓 [Jupyter Notebook](https://github.com/alessandracosentino/hypertension-streamlit-app/blob/main/PROGETTO_ISBI.ipynb)
+- 💻 [Google Colab Notebook](https://colab.research.google.com/drive/1x0_kINt-TXFxv8q3NEzZqBGuzSg84Icl?usp=sharing)
+- 🚀 [Live Streamlit Application](https://hypertension-forecasting.streamlit.app/)
+- 📂 [GitHub Repository](https://github.com/alessandracosentino/hypertension-streamlit-app)
 
 ---
 
-## Note
+## Technologies
 
-L'applicazione è stata progettata con finalità dimostrative e didattiche. Le previsioni generate non hanno alcun valore diagnostico o clinico e non devono essere utilizzate a supporto di decisioni mediche.
+**Programming Language:** Python
+
+**Data Analysis:** Pandas, NumPy
+
+**Statistical Modelling and Evaluation:** Statsmodels, Prophet, Scikit-learn
+
+**Data Visualisation:** Matplotlib, Plotly
+
+**Application Development:** Streamlit
+
+**Development Environment:** Google Colab
 
 ---
 
-## Autore
+## Limitations and Future Work
+
+Although Prophet achieved the best predictive performance among the evaluated models, this result is specific to the analysed time series and experimental setting.
+
+The main limitations include:
+
+- Use of synthetic rather than real-world clinical data.
+- Model evaluation conducted on a single patient.
+- Reliance on a single temporal train-test split.
+
+Potential extensions include:
+
+- Validation across multiple patients.
+- Rolling-window cross-validation for more robust performance assessment.
+- Comparison with additional statistical and machine learning forecasting models.
+- Integration of relevant exogenous variables to capture more complex cardiovascular dynamics.
+
+---
+
+## Disclaimer
+
+This project was developed exclusively for educational and demonstrative purposes. The forecasts generated by the application have no diagnostic or clinical validity and should not be used to support medical decisions.
+
+---
+
+## 👩‍💻 Author
 
 **Alessandra Cosentino**
 
-Corso di **Information Systems and Business Intelligence (ISBI)**
+Junior Data Scientist | MSc Data Science Candidate
 
-Università degli Studi di Napoli Federico II
+- 🔗 [GitHub](https://github.com/alessandracosentino)
+- 💼 [LinkedIn](https://www.linkedin.com/in/alessandra-cosentino/)
+
